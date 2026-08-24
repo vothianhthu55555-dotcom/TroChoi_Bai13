@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Bài 13 - Chạy thử chương trình</title>
+
+<style>
+
+*{box-sizing:border-box;}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:linear-gradient(135deg,#5b3ca6,#1976b8);
+min-height:100vh;
+color:#333;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+padding:25px;
+}
+
+.header{
+background:white;
+border-radius:25px;
+padding:22px;
+display:flex;
+gap:20px;
+align-items:center;
+box-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+
+.logo{
+font-size:55px;
+background:#eee7ff;
+padding:12px 18px;
+border-radius:20px;
+}
+
+.header h1{
+margin:0;
+color:#5b3ca6;
+}
+
+.header p{
+margin-top:6px;
+color:#666;
+}
+
+.card{
+background:white;
+border-radius:25px;
+padding:30px;
+margin-top:20px;
+box-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+
+.center{text-align:center;}
+
+button{
+border:none;
+border-radius:15px;
+padding:14px 22px;
+cursor:pointer;
+font-size:17px;
+font-weight:bold;
+transition:.2s;
+}
+
+button:hover{
+transform:translateY(-2px);
+}
+
+.startBtn{
+background:#5b3ca6;
+color:white;
+}
+
+.greenFlag{
+background:#28a745;
+color:white;
+font-size:20px;
+}
+
+.nextBtn{
+background:#1976b8;
+color:white;
+display:none;
+margin-top:20px;
+}
+
+.sprite{
+font-size:90px;
+margin:20px;
+transition:.6s;
+}
+
+.answerBox{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px;
+margin-top:20px;
+}
+
+.answer{
+background:#eef7fb;
+border:2px solid #d5e8f2;
+color:#24516c;
+}
+
+.correct{
+background:#dff6e7 !important;
+border-color:#2e9b58 !important;
+}
+
+.wrong{
+background:#ffe0e0 !important;
+border-color:#d84b4b !important;
+}
+
+.feedback{
+display:none;
+padding:18px;
+border-radius:15px;
+margin-top:20px;
+}
+
+.good{
+background:#e7f7ed;
+color:#176c3c;
+}
+
+.bad{
+background:#fff0f0;
+color:#a52e2e;
+}
+
+.progress{
+height:12px;
+background:#ddd;
+border-radius:10px;
+overflow:hidden;
+margin:20px 0;
+}
+
+.bar{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#5b3ca6,#1976b8);
+transition:.4s;
+}
+
+.stat{
+display:flex;
+justify-content:space-between;
+font-weight:bold;
+color:#5b3ca6;
+}
+
+@media(max-width:700px){
+.answerBox{
+grid-template-columns:1fr;
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<div class="logo">🏃</div>
+
+<div>
+<h1>CHẠY THỬ CHƯƠNG TRÌNH SCRATCH</h1>
+<p>Tin học lớp 5 – Bài 13</p>
+</div>
+</div>
+
+
+<div id="start" class="card center">
+
+<div class="sprite">🐱</div>
+
+<h2>🚩 BẮT ĐẦU CHẠY THỬ!</h2>
+
+<p>
+Em sẽ trở thành người kiểm thử chương trình Scratch.
+Hãy nhấn vào lá cờ xanh, quan sát nhân vật và trả lời câu hỏi.
+</p>
+
+<button class="startBtn" onclick="startGame()">
+🚀 BẮT ĐẦU
+</button>
+
+</div>
+
+
+
+<div id="game" class="card" style="display:none;">
+
+<div class="stat">
+
+<span id="questionNo">Câu 1/3</span>
+
+<span>⭐ <span id="score">0</span></span>
+
+</div>
+
+<div class="progress">
+
+<div id="bar" class="bar"></div>
+
+</div>
+
+<div id="taskTitle" style="font-size:22px;font-weight:bold;color:#5b3ca6;">
+</div>
+
+<div class="center">
+
+<div id="sprite" class="sprite">🐱</div>
+
+<button id="flagBtn" class="greenFlag" onclick="runProgram()">
+🚩 Chạy chương trình
+</button>
+
+</div>
+
+<div id="answerArea" class="answerBox"></div>
+
+<div id="feedback" class="feedback"></div>
+
+<div class="center">
+
+<button id="nextBtn" class="nextBtn" onclick="nextQuestion()">
+➡ Tiếp tục
+</button>
+
+</div>
+
+</div>
+
+
+
+<div id="result" class="card center" style="display:none;">
+</div>
+
+</div>
+
+
+
+<script>
+
+const questions=[
+
+{
+title:"Nhiệm vụ 1",
+
+move:"right",
+
+question:"Sau khi nhấn lá cờ xanh, nhân vật làm gì?",
+
+answers:[
+"Di chuyển sang phải",
+"Biến mất",
+"Nhảy lên",
+"Đổi màu"
+],
+
+correct:0,
+
+explain:"Khối lệnh làm nhân vật di chuyển sang phải khi nhấn cờ xanh."
+},
+
+{
+title:"Nhiệm vụ 2",
+
+move:"left",
+
+question:"Khi chạy thử, nếu nhân vật đi ngược hướng mong muốn thì em nên làm gì?",
+
+answers:[
+"Đổi hướng di chuyển trong chương trình",
+"Tắt Scratch",
+"Xóa nhân vật",
+"Không cần sửa"
+],
+
+correct:0,
+
+explain:"Chạy thử giúp phát hiện lỗi và chỉnh lại hướng di chuyển."
+},
+
+{
+title:"Nhiệm vụ 3",
+
+move:"jump",
+
+question:"Vì sao cần chạy thử chương trình sau khi viết xong?",
+
+answers:[
+"Để kiểm tra chương trình hoạt động đúng",
+"Để đổi tên tệp",
+"Để đóng Scratch",
+"Để xóa lệnh"
+],
+
+correct:0,
+
+explain:"Chạy thử giúp phát hiện lỗi và kiểm tra kết quả."
+}
+
+];
+
+let current=0;
+let score=0;
+let answered=false;
+
+function startGame(){
+
+document.getElementById("start").style.display="none";
+
+document.getElementById("game").style.display="block";
+
+showQuestion();
+
+}
+
+function showQuestion(){
+
+answered=false;
+
+const q=questions[current];
+
+document.getElementById("questionNo").innerText=
+`Câu ${current+1}/${questions.length}`;
+
+document.getElementById("taskTitle").innerText=q.question;
+
+document.getElementById("sprite").innerText="🐱";
+
+document.getElementById("flagBtn").style.display="inline-block";
+
+document.getElementById("feedback").style.display="none";
+
+document.getElementById("nextBtn").style.display="none";
+
+document.getElementById("bar").style.width=
+(current/questions.length*100)+"%";
+
+document.getElementById("answerArea").innerHTML="";
+
+}
+
+function runProgram(){
+
+const sprite=document.getElementById("sprite");
+
+const q=questions[current];
+
+if(q.move==="right"){
+
+sprite.style.transform="translateX(120px)";
+
+}
+
+if(q.move==="left"){
+
+sprite.style.transform="translateX(-120px)";
+
+}
+
+if(q.move==="jump"){
+
+sprite.style.transform="translateY(-70px)";
+
+}
+
+setTimeout(()=>{
+
+showAnswers();
+
+},700);
+
+}
+
+function showAnswers(){
+
+document.getElementById("flagBtn").style.display="none";
+
+const q=questions[current];
+
+const area=document.getElementById("answerArea");
+
+q.answers.forEach((a,i)=>{
+
+const b=document.createElement("button");
+
+b.className="answer";
+
+b.innerText=String.fromCharCode(65+i)+". "+a;
+
+b.onclick=()=>checkAnswer(i,b);
+
+area.appendChild(b);
+
+});
+
+}
+
+function checkAnswer(index,button){
+
+if(answered)return;
+
+answered=true;
+
+const q=questions[current];
+
+const fb=document.getElementById("feedback");
+
+fb.style.display="block";
+
+if(index===q.correct){
+
+button.classList.add("correct");
+
+score+=10;
+
+document.getElementById("score").innerText=score;
+
+fb.className="feedback good";
+
+fb.innerHTML="🎉 Chính xác!<br>"+q.explain;
+
+}else{
+
+button.classList.add("wrong");
+
+fb.className="feedback bad";
+
+fb.innerHTML="💡 Chưa đúng.<br>"+q.explain;
+
+}
+
+document.getElementById("nextBtn").style.display="inline-block";
+
+}
+
+function nextQuestion(){
+
+current++;
+
+if(current>=questions.length){
+
+showResult();
+
+}else{
+
+showQuestion();
+
+}
+
+}
+
+function showResult(){
+
+document.getElementById("game").style.display="none";
+
+const r=document.getElementById("result");
+
+r.style.display="block";
+
+let medal="🏅";
+
+let text="Hoàn thành!";
+
+if(score===30){
+
+medal="🏆";
+
+text="KIỂM THỬ VIÊN XUẤT SẮC!";
+
+}
+
+r.innerHTML=`
+
+<div style="font-size:80px;">${medal}</div>
+
+<h2>${text}</h2>
+
+<h1>${score}/30 điểm</h1>
+
+<p>Em đã hoàn thành bài 13: Chạy thử chương trình.</p>
+
+<button class="startBtn" onclick="location.reload()">🔄 Chơi lại</button>
+
+`;
+
+}
+
+</script>
+
+</body>
+</html>
